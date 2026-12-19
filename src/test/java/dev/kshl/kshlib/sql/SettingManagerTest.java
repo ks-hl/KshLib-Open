@@ -3,6 +3,7 @@ package dev.kshl.kshlib.sql;
 import dev.kshl.kshlib.exceptions.BusyException;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -104,6 +105,24 @@ public class SettingManagerTest {
         assertFalse(settingManagerTrueDef.toggle(1));
         assertTrue(settingManagerTrueDef.get(2));
         assertTrue(settingManagerTrueDef.toggle(1));
+    }
+
+    @DatabaseTest
+    public void setOverwritesStoredRow(ConnectionManager connectionManager) throws SQLException, BusyException {
+        SettingManager.Int settingManager = new SettingManager.Int(connectionManager, "setting_manager_upsert", false, -1);
+        connectionManager.execute(settingManager::init, 3000L);
+
+        settingManager.set(5, 10);
+        settingManager.set(5, 11);
+
+        List<Integer> values = connectionManager.query("SELECT value FROM setting_manager_upsert WHERE uid=5", rs -> {
+            List<Integer> out = new ArrayList<>();
+            while (rs.next()) {
+                out.add(rs.getInt(1));
+            }
+            return out;
+        }, 3000L);
+        assertEquals(List.of(11), values);
     }
 
     @DatabaseTest

@@ -8,6 +8,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -109,19 +110,7 @@ public class SQLUsernameManager extends AbstractDAO<ConnectionManager> {
 
         String stored = getUsername(connection, uid).orElse(null);
         long now = orderedIds.next();
-        if (getSQL().isMySQL()) {
-            getSQL().execute(connection, String.format("""
-                    INSERT INTO %s (time, uid, username)
-                    VALUES (?, ?, ?)
-                    ON DUPLICATE KEY UPDATE time = VALUES(time)
-                    """, table), now, uid, username);
-        } else {
-            getSQL().execute(connection, String.format("""
-                    INSERT INTO %s (time, uid, username)
-                    VALUES (?, ?, ?)
-                    ON CONFLICT(uid, username) DO UPDATE SET time = excluded.time
-                    """, table), now, uid, username);
-        }
+        getSQL().execute(connection, "INSERT INTO " + table + " (time, uid, username) VALUES (?, ?, ?) " + getSQL().onConflictUpdate(List.of("uid", "username"), "time"), now, uid, username);
 
         if (stored != null && !stored.equals(username)) {
             recentUsernames.remove(stored);

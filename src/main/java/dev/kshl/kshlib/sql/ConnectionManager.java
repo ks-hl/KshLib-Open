@@ -595,6 +595,61 @@ public abstract class ConnectionManager implements Closeable, AutoCloseable {
         return "INSERT " + (isMySQL() ? "" : "OR ") + "IGNORE";
     }
 
+    /**
+     * Builds the dialect-specific upsert clause to append to an INSERT ... VALUES statement.
+     * <p>
+     * On MySQL/MariaDB this returns {@code ON DUPLICATE KEY UPDATE col = VALUES(col), ...}; on SQLite it returns
+     * {@code ON CONFLICT(key, ...) DO UPDATE SET col = excluded.col, ...}. For key columns [a, b] and update columns
+     * v, w the results are {@code ON DUPLICATE KEY UPDATE v = VALUES(v), w = VALUES(w)} (MySQL) and
+     * {@code ON CONFLICT(a, b) DO UPDATE SET v = excluded.v, w = excluded.w} (SQLite). The returned string has no
+     * leading or trailing space.
+     * <p>
+     * Usage:
+     * <pre>{@code
+     * sql.execute("INSERT INTO " + table + " (uid, setting, value) VALUES (?,?,?) "
+     *         + sql.onConflictUpdate(List.of("uid", "setting"), "value"), 3000L, uid, setting, value);
+     * }</pre>
+     * <p>
+     * Each update column is set to the value the INSERT tried to write.
+     * <p>
+     * The key columns are the SQLite conflict target and are ignored on MySQL, which updates the row on a collision
+     * with any unique key or the primary key. The two engines therefore behave the same only when the key columns
+     * are the table's only unique constraint: with another unique key, SQLite throws a constraint error for a
+     * collision on it while MySQL updates the row.
+     * <p>
+     * MySQL's {@code VALUES(col)} is deprecated since MySQL 8.0.20 but not removed; it is used because MariaDB does
+     * not support the row-alias replacement.
+     * <p>
+     * The affected-row count differs between engines (MySQL: 1 for an insert, 2 for an update, 0 when nothing
+     * changed; SQLite: 1), so callers must not branch on it.
+     * <p>
+     * The clause is meant for INSERT ... VALUES. With INSERT ... SELECT, SQLite needs a WHERE clause (for example
+     * {@code WHERE true}) before it to parse.
+     *
+     * @param keyColumns    the unique key columns, used as the SQLite conflict target (ignored on MySQL)
+     * @param updateColumns the columns to overwrite with the inserted values when the row already exists
+     * @return the ON DUPLICATE KEY UPDATE (MySQL) or ON CONFLICT ... DO UPDATE SET (SQLite) clause
+     * @throws IllegalArgumentException if keyColumns is empty, updateColumns is empty, or a column name is invalid
+     */
+    public final String onConflictUpdate(Collection<String> keyColumns, String... updateColumns) {
+        if (keyColumns == null || keyColumns.isEmpty()) {
+            throw new IllegalArgumentException("onConflictUpdate needs at least one key column (SQLite requires a conflict target)");
+        }
+        if (updateColumns == null || updateColumns.length == 0) {
+            throw new IllegalArgumentException("onConflictUpdate needs at least one update column; use getInsertOrIgnore() to skip conflicting rows instead");
+        }
+        for (String keyColumn : keyColumns) {
+            validateColumnName(keyColumn);
+        }
+        for (String updateColumn : updateColumns) {
+            validateColumnName(updateColumn);
+        }
+        if (isMySQL()) {
+            return "ON DUPLICATE KEY UPDATE " + Arrays.stream(updateColumns).map(col -> col + " = VALUES(" + col + ")").collect(Collectors.joining(", "));
+        }
+        return "ON CONFLICT(" + String.join(", ", keyColumns) + ") DO UPDATE SET " + Arrays.stream(updateColumns).map(col -> col + " = excluded." + col).collect(Collectors.joining(", "));
+    }
+
     public void prepare(PreparedStatement preparedStatement, Object... args) throws SQLException {
         if (args == null) return;
 
@@ -907,6 +962,16 @@ public abstract class ConnectionManager implements Closeable, AutoCloseable {
             throw new IllegalArgumentException("Invalid table name: " + tableName + ", must match " + TABLE_NAME_REGEX);
         }
         return tableName;
+    }
+
+    /**
+     * Returns columnName if it matches [a-zA-Z0-9_]+, otherwise throws IllegalArgumentException.
+     */
+    public static String validateColumnName(String columnName) {
+        if (columnName == null || !columnName.matches(TABLE_NAME_REGEX)) {
+            throw new IllegalArgumentException("Invalid column name: " + columnName + ", must match " + TABLE_NAME_REGEX);
+        }
+        return columnName;
     }
 
     public final CompletionStage<Void> whenInitialized() {

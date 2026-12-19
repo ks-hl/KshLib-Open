@@ -95,13 +95,7 @@ public abstract class SettingManager<T> {
         if (Objects.equals(value, def)) {
             sql.execute(connection, "DELETE FROM " + table + " WHERE uid=? AND setting=?", uid, setting);
         } else {
-            String statement = "INSERT INTO " + table + " (uid, setting, value) VALUES (?,?,?) ";
-
-            if (sql.isMySQL()) {
-                statement += "ON DUPLICATE KEY UPDATE value = VALUE(value)";
-            } else {
-                statement += "ON CONFLICT(uid, setting) DO UPDATE SET value = excluded.value";
-            }
+            String statement = "INSERT INTO " + table + " (uid, setting, value) VALUES (?,?,?) " + sql.onConflictUpdate(List.of("uid", "setting"), "value");
             sql.execute(connection, statement, uid, setting, value);
         }
         cache.put(new CacheKey(uid, setting), value);

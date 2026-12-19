@@ -5,14 +5,11 @@ import dev.kshl.kshlib.exceptions.BusyException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -115,8 +112,8 @@ public class SQLIDManagerStrCaseInsensitiveTest {
     }
 
     private static String checkTable(ConnectionManager connectionManager, String table) throws SQLException, BusyException {
-    assertFalse(connectionManager.tableExists(table));
-    return table;
+        assertFalse(connectionManager.tableExists(table));
+        return table;
     }
 
 }

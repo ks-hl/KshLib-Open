@@ -1,9 +1,9 @@
 package dev.kshl.kshlib.sql;
 
+import dev.kshl.kshlib.collection.MapCache;
 import dev.kshl.kshlib.exceptions.BusyException;
 import dev.kshl.kshlib.function.ConnectionConsumer;
 import dev.kshl.kshlib.function.ConnectionFunction;
-import dev.kshl.kshlib.collection.MapCache;
 
 import javax.annotation.Nullable;
 import java.sql.Connection;

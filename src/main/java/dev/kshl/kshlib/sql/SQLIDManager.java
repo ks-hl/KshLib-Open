@@ -15,8 +15,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -137,7 +137,8 @@ public abstract class SQLIDManager<V> extends AbstractDAO {
             try {
                 getSQL().execute(connection, statement, toDatabaseObject(value));
             } catch (SQLException e) {
-                if (getSQL().isConstraintViolation(e)) throw new SQLException("ID already exists for value " + value, e.getSQLState(), e.getErrorCode(), e);
+                if (getSQL().isConstraintViolation(e))
+                    throw new SQLException("ID already exists for value " + value, e.getSQLState(), e.getErrorCode(), e);
                 throw e;
             }
         }

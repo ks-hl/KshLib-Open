@@ -53,7 +53,8 @@ public class MapCache<K, V> implements Map<K, V> {
         this.timeToLive = timeToLiveMillis;
 
         if (this.timeToLive <= 0) throw new IllegalArgumentException("timeToLive must be greater than 0");
-        if (this.timeToLive > TimeUnit.DAYS.toMillis(7)) throw new IllegalArgumentException("timeToLive must be less than 1 week");
+        if (this.timeToLive > TimeUnit.DAYS.toMillis(7))
+            throw new IllegalArgumentException("timeToLive must be less than 1 week");
 
         long interval = timeToLiveMillis * 100_000;
         this.cleanupFuture = executor.scheduleAtFixedRate(this::cleanup, interval, interval, TimeUnit.NANOSECONDS);

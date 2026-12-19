@@ -1,10 +1,10 @@
 package dev.kshl.kshlib.sql;
 
+import dev.kshl.kshlib.collection.MapCache;
 import dev.kshl.kshlib.exceptions.BusyException;
 import dev.kshl.kshlib.function.ConnectionConsumer;
 import dev.kshl.kshlib.function.ConnectionFunction;
 import dev.kshl.kshlib.function.ResultSetFunction;
-import dev.kshl.kshlib.collection.MapCache;
 import lombok.Getter;
 
 import java.sql.Connection;
@@ -18,7 +18,9 @@ import java.util.concurrent.TimeUnit;
 public abstract class SettingManager<T> {
     final ConnectionManager sql;
     private final String table;
-    private record CacheKey(int uid, int setting) {}
+
+    private record CacheKey(int uid, int setting) {
+    }
 
     final MapCache<CacheKey, T> cache = new MapCache<>(1, TimeUnit.HOURS);
     private final T def;

@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -356,8 +355,8 @@ public class SQLIDManagerStrTest {
     }
 
     private static String checkTable(ConnectionManager connectionManager, String table) throws SQLException, BusyException {
-    assertFalse(connectionManager.tableExists(table));
-    return table;
+        assertFalse(connectionManager.tableExists(table));
+        return table;
     }
 
 }

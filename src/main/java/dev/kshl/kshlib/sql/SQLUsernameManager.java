@@ -17,6 +17,7 @@ public class SQLUsernameManager extends AbstractDAO<ConnectionManager> {
 
     private final String table;
     private final BiDiCacheString<Integer> cache = new BiDiCacheString<>(Duration.ofHours(1));
+
     private static final class OrderedIds {
         static final int COUNTER_FACTOR = 100_000;
         private long lastTime;

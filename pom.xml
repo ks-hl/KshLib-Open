@@ -6,7 +6,7 @@
 
     <groupId>dev.kshl</groupId>
     <artifactId>KshLib-Open</artifactId>
-    <version>1.0</version>
+    <version>1.1</version>
     <name>KshLib-Open</name>
     <description>The database layer of KshLib: a small JDBC helper for SQLite and MySQL/MariaDB.</description>
 
